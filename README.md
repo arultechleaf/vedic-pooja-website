@@ -18,14 +18,15 @@ npm run build && npm start
 
 ## Images (local only — no external links)
 
-Put your photos in `public/` using the paths referenced in the data files:
+Photos live in `public/assets/images/` and are referenced by path in the data files:
 
-| Purpose | Path |
+| Purpose | Set in |
 |---|---|
-| Hero banner | `public/images/banners/hero.jpg` |
-| Priest photo | `public/images/logo/priest.jpg` |
-| Category cards | `public/images/<category>/category.jpg` |
-| Pooja images | `public/images/<category>/<pooja>.jpg` (see `image` in `poojas.ts`) |
-| Gallery | any `.jpg/.png/.webp` in `public/gallery/` — picked up automatically |
+| Hero banner | `heroImage` in `src/config/siteConfig.ts` |
+| About page photo | `image` in `src/data/priest.ts` |
+| Category cards | `image` in `src/data/poojaCategories.ts` |
+| Pooja images | `image` in `src/data/poojas.ts` |
+| Festival images & dates | `src/data/festivals.ts` (calendar page) |
+| Monthly panchangam images (optional) | `public/calendar/` named like `2027-01-january.jpg` |
 
 Missing images show a local placeholder (`public/icons/placeholder.svg`) until you add them.

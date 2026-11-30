@@ -12,6 +12,8 @@ export const siteConfig = {
   address: "Chennai, Tamil Nadu, India",
   // Exact place for Google Maps directions (full street address). Leave "" to use `address`.
   mapAddress: "",
+  // Location used for daily sunrise / Rahu Kalam timings on the Calendar page (Chennai).
+  timingsLocation: { name: "Chennai", lat: 13.0827, lng: 80.2707 },
   serviceAreas: ["Chennai", "Kanchipuram", "Tiruvallur", "Chengalpattu"],
   workingHours: "Every day, 5:00 AM – 9:00 PM",
   logo: "/images/logo/logo.png",
@@ -20,7 +22,7 @@ export const siteConfig = {
     { label: "Home", href: "/" },
     { label: "Poojas", href: "/poojas" },
     { label: "About", href: "/about" },
-    { label: "Gallery", href: "/gallery" },
+    { label: "Calendar", href: "/calendar" },
     { label: "Contact", href: "/contact" },
   ],
 };
