@@ -1,0 +1,43 @@
+import "./ContactUs.css";
+import { siteConfig } from "@/config/siteConfig";
+import { whatsappLink } from "@/utils/whatsapp";
+import { mailtoLink } from "@/utils/email";
+
+export default function ContactUs() {
+  const tel = siteConfig.phone.replace(/\s/g, "");
+  const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(siteConfig.mapAddress || siteConfig.address)}`;
+  return (
+    <section className="contact">
+      <div className="contact-wrap">
+        <h2>Contact Us</h2>
+        <p className="contact-sub">Book your pooja with us. Call, message or email.</p>
+        <div className="contact-grid">
+          <a className="contact-card contact-click" href={`tel:${tel}`}>
+            <span className="contact-icon" aria-hidden="true">📞</span>
+            <div><span className="contact-label">Phone · tap to call</span><span className="contact-value">{siteConfig.phone}</span></div>
+          </a>
+          <a className="contact-card contact-click" href={`mailto:${siteConfig.email}`}>
+            <span className="contact-icon" aria-hidden="true">✉️</span>
+            <div><span className="contact-label">Email · tap to email</span><span className="contact-value">{siteConfig.email}</span></div>
+          </a>
+          <a className="contact-card contact-click" href={directionsUrl} target="_blank" rel="noreferrer">
+            <span className="contact-icon" aria-hidden="true">📍</span>
+            <div><span className="contact-label">Location · get directions</span><span className="contact-value">{siteConfig.address}</span></div>
+          </a>
+          <div className="contact-card">
+            <span className="contact-icon" aria-hidden="true">🗺️</span>
+            <div><span className="contact-label">Service Areas</span><span className="contact-value">{siteConfig.serviceAreas.join(", ")}</span></div>
+          </div>
+          <div className="contact-card">
+            <span className="contact-icon" aria-hidden="true">🕔</span>
+            <div><span className="contact-label">Hours</span><span className="contact-value">{siteConfig.workingHours}</span></div>
+          </div>
+        </div>
+        <div className="contact-actions">
+          <a className="contact-btn contact-wa" href={whatsappLink("Namaste 🙏 I would like to book a pooja.")} target="_blank" rel="noreferrer">Chat on WhatsApp</a>
+          <a className="contact-btn contact-mail" href={mailtoLink("Pooja Enquiry", "Namaste,\n\nI would like to book a pooja.\n\nThank you.")}>Send Email</a>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,18 @@
+.contact{background:#fff9ef;padding:64px 16px;font-family:system-ui,sans-serif;color:#3b1d12}
+.contact *{box-sizing:border-box}
+.contact-wrap{max-width:960px;margin:0 auto;text-align:center}
+.contact h2{font-family:Georgia,serif;font-size:36px;color:#7c2d12;margin:0}
+.contact-sub{color:#8a6a55;margin:10px 0 32px}
+.contact-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;text-align:left}
+.contact-card{flex:0 1 300px;display:flex;gap:14px;background:#fff;border:1px solid #f3dfc3;border-radius:16px;padding:20px;box-shadow:0 6px 20px rgba(124,45,18,.06)}
+.contact-icon{flex:none;width:44px;height:44px;border-radius:12px;background:#fff0dc;display:grid;place-items:center;font-size:20px}
+.contact-label{display:block;font-size:13px;color:#8a6a55;margin-bottom:4px}
+.contact-value{font-size:15px;font-weight:600;color:#3b1d12;text-decoration:none;line-height:1.5;overflow-wrap:anywhere}
+a.contact-value:hover{color:#c2410c;text-decoration:underline}
+.contact-click{text-decoration:none;color:inherit;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
+.contact-click:hover{transform:translateY(-2px);border-color:#c2410c;box-shadow:0 10px 24px rgba(124,45,18,.14)}
+.contact-click:hover .contact-value{color:#c2410c}
+.contact-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:32px}
+.contact-btn{padding:14px 28px;border-radius:999px;font-weight:600;text-decoration:none;border:2px solid transparent}
+.contact-wa{background:#128c4a;color:#fff}
+.contact-mail{border-color:#c2410c;color:#c2410c;background:#fff}
