@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import MonthCalendar from "@/components/calendar/MonthCalendar";
 import WhatsAppButton from "@/components/common/WhatsAppButton";
+import { T } from "@/i18n/LanguageProvider";
 
 export const metadata: Metadata = { title: "Calendar" };
 
@@ -23,13 +24,11 @@ export default function CalendarPage() {
   return (
     <section className="section">
       <div className="container">
-        <h1 className="section-title">Calendar</h1>
-        <p className="section-sub">Use the arrows to move between months.</p>
         <MonthCalendar images={getCalendarImages()} />
         <div className="center mt">
-          <p>Need a muhurtham date for your pooja?</p>
+          <p><T k="needMuhurtham" /></p>
           <div className="btn-row center-row">
-            <WhatsAppButton label="Ask for a Muhurtham" message="Namaste 🙏 Please suggest an auspicious date for my pooja." />
+            <WhatsAppButton label={<T k="askMuhurtham" />} message="Namaste 🙏 Please suggest an auspicious date for my pooja." />
           </div>
         </div>
       </div>

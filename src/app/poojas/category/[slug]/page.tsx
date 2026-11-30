@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getCategory, poojaCategories } from "@/data/poojaCategories";
 import { getPoojasByCategory } from "@/data/poojas";
 import PoojaCard from "@/components/pooja/PoojaCard";
+import { TName } from "@/i18n/LanguageProvider";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -23,7 +24,7 @@ export default async function CategoryPage({ params }: Props) {
   return (
     <section className="section">
       <div className="container">
-        <h1 className="section-title">{category.name}</h1>
+        <h1 className="section-title"><TName id={category.slug} fallback={category.name} /></h1>
         <p className="section-sub">{category.description}</p>
         <div className="grid grid-3">
           {items.map((p) => <PoojaCard key={p.slug} pooja={p} />)}

@@ -19,10 +19,11 @@ export const siteConfig = {
   logo: "/images/logo/logo.png",
   heroImage: "/assets/images/pexels-17669464.jpg",
   nav: [
-    { label: "Home", href: "/" },
-    { label: "Poojas", href: "/poojas" },
-    { label: "About", href: "/about" },
-    { label: "Calendar", href: "/calendar" },
-    { label: "Contact", href: "/contact" },
-  ],
+    // `key` is the translation key in src/i18n/translations.ts
+    { label: "Home", key: "home", href: "/" },
+    { label: "Poojas", key: "poojas", href: "/poojas" },
+    { label: "About", key: "about", href: "/about" },
+    { label: "Calendar", key: "calendar", href: "/calendar" },
+    { label: "Contact", key: "contact", href: "/contact" },
+  ] as const,
 };

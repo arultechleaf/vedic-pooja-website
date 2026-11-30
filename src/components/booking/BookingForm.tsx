@@ -8,18 +8,29 @@ import type { BookingDetails } from "@/types/booking";
 import { bookingWhatsappLink } from "@/utils/whatsapp";
 import { bookingMailtoLink } from "@/utils/email";
 import { todayISO } from "@/utils/formatDate";
+import { useLang } from "@/i18n/LanguageProvider";
+import type { UiKey } from "@/i18n/translations";
 import BookingSummary from "./BookingSummary";
 
 const empty: BookingDetails = { name: "", phone: "", email: "", poojaSlug: "", date: "", time: "", address: "", notes: "" };
 
+// Values stay in English (they go into the message to the priest); labels are translated.
+const TIME_OPTIONS: { value: string; key: UiKey }[] = [
+  { value: "Early Morning (5–8 AM)", key: "earlyMorning" },
+  { value: "Morning (8–11 AM)", key: "morning" },
+  { value: "Afternoon (12–3 PM)", key: "afternoon" },
+  { value: "Evening (4–7 PM)", key: "evening" },
+];
+
 export default function BookingForm() {
+  const { t, tn } = useLang();
   const params = useSearchParams();
   const preset = params.get("pooja") ?? "";
   const [form, setForm] = useState<BookingDetails>({
     ...empty,
     poojaSlug: poojas.some((p) => p.slug === preset) ? preset : "",
   });
-  const [error, setError] = useState("");
+  const [error, setError] = useState<UiKey | "">("");
 
   const update = (key: keyof BookingDetails) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
@@ -27,11 +38,11 @@ export default function BookingForm() {
 
   const validate = (): boolean => {
     if (!form.name.trim() || !form.phone.trim() || !form.poojaSlug || !form.date || !form.address.trim()) {
-      setError("Please fill in name, phone, pooja, date and address.");
+      setError("errRequired");
       return false;
     }
     if (!/^[+\d][\d\s-]{7,}$/.test(form.phone.trim())) {
-      setError("Please enter a valid phone number.");
+      setError("errPhone");
       return false;
     }
     setError("");
@@ -48,42 +59,39 @@ export default function BookingForm() {
     <div className="booking-layout">
       <form className="card card-body form" onSubmit={(e) => { e.preventDefault(); send("whatsapp"); }}>
         <div className="form-row">
-          <label>Full Name *<input value={form.name} onChange={update("name")} required /></label>
-          <label>Phone / WhatsApp *<input type="tel" value={form.phone} onChange={update("phone")} required /></label>
+          <label>{t("fullName")} *<input value={form.name} onChange={update("name")} required /></label>
+          <label>{t("phoneWa")} *<input type="tel" value={form.phone} onChange={update("phone")} required /></label>
         </div>
-        <label>Email<input type="email" value={form.email} onChange={update("email")} /></label>
+        <label>{t("email")}<input type="email" value={form.email} onChange={update("email")} /></label>
         <label>
-          Select Pooja *
+          {t("selectPooja")} *
           <select value={form.poojaSlug} onChange={update("poojaSlug")} required>
-            <option value="">— Choose a pooja —</option>
+            <option value="">{t("choosePooja")}</option>
             {poojaCategories.map((c) => (
-              <optgroup key={c.slug} label={c.name}>
+              <optgroup key={c.slug} label={tn(c.slug, c.name)}>
                 {poojas.filter((p) => p.categorySlug === c.slug).map((p) => (
-                  <option key={p.slug} value={p.slug}>{p.name}</option>
+                  <option key={p.slug} value={p.slug}>{tn(p.slug, p.name)}</option>
                 ))}
               </optgroup>
             ))}
           </select>
         </label>
         <div className="form-row">
-          <label>Preferred Date *<input type="date" min={todayISO()} value={form.date} onChange={update("date")} required /></label>
+          <label>{t("prefDate")} *<input type="date" min={todayISO()} value={form.date} onChange={update("date")} required /></label>
           <label>
-            Preferred Time
+            {t("prefTime")}
             <select value={form.time} onChange={update("time")}>
-              <option value="">Any auspicious time</option>
-              <option>Early Morning (5–8 AM)</option>
-              <option>Morning (8–11 AM)</option>
-              <option>Afternoon (12–3 PM)</option>
-              <option>Evening (4–7 PM)</option>
+              <option value="">{t("anyTime")}</option>
+              {TIME_OPTIONS.map((o) => <option key={o.value} value={o.value}>{t(o.key)}</option>)}
             </select>
           </label>
         </div>
-        <label>Venue Address *<textarea rows={3} value={form.address} onChange={update("address")} required /></label>
-        <label>Notes (gotra, nakshatra, special requests)<textarea rows={3} value={form.notes} onChange={update("notes")} /></label>
-        {error && <p className="error">{error}</p>}
+        <label>{t("venue")} *<textarea rows={3} value={form.address} onChange={update("address")} required /></label>
+        <label>{t("notes")}<textarea rows={3} value={form.notes} onChange={update("notes")} /></label>
+        {error && <p className="error">{t(error)}</p>}
         <div className="btn-row">
-          <button type="submit" className="btn btn-whatsapp">💬 Send via WhatsApp</button>
-          <button type="button" className="btn btn-outline" onClick={() => send("email")}>✉️ Send via Email</button>
+          <button type="submit" className="btn btn-whatsapp">💬 {t("sendWa")}</button>
+          <button type="button" className="btn btn-outline" onClick={() => send("email")}>✉️ {t("sendViaEmail")}</button>
         </div>
       </form>
       <BookingSummary booking={form} />

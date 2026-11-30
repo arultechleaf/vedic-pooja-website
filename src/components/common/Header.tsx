@@ -4,10 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { siteConfig } from "@/config/siteConfig";
+import { useLang } from "@/i18n/LanguageProvider";
+import LanguageSwitcher from "./LanguageSwitcher";
 
 export default function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const { t } = useLang();
 
   return (
     <header className="header">
@@ -16,9 +19,12 @@ export default function Header() {
           <span className="brand-mark">ॐ</span>
           <span>{siteConfig.name}</span>
         </Link>
-        <button className="menu-btn" aria-label="Toggle menu" aria-expanded={open} onClick={() => setOpen(!open)}>
-          ☰
-        </button>
+        <div className="header-right">
+          <LanguageSwitcher />
+          <button className="menu-btn" aria-label="Toggle menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+            ☰
+          </button>
+        </div>
         <nav className={`nav ${open ? "nav-open" : ""}`}>
           {siteConfig.nav.map((item) => (
             <Link
@@ -27,11 +33,11 @@ export default function Header() {
               className={pathname === item.href ? "active" : ""}
               onClick={() => setOpen(false)}
             >
-              {item.label}
+              {t(item.key)}
             </Link>
           ))}
           <Link href="/booking" className="btn btn-primary" onClick={() => setOpen(false)}>
-            Book Now
+            {t("bookNow")}
           </Link>
         </nav>
       </div>

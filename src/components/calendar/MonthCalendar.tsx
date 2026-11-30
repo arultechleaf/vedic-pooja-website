@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getFestivalsForMonth, FESTIVAL_YEARS } from "@/data/festivals";
+import { getFestivalsForMonth, FESTIVAL_YEARS, type Festival } from "@/data/festivals";
 import LocalImage from "@/components/common/LocalImage";
 import { getDayTimings } from "@/utils/panchang";
 import { siteConfig } from "@/config/siteConfig";
-
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+import { useLang } from "@/i18n/LanguageProvider";
+import { thoughtForDate } from "@/data/thoughts";
 
 interface Props {
   // Optional panchangam images, keyed "yyyy-mm" (from files like public/calendar/2027-01-january.jpg)
@@ -15,6 +14,7 @@ interface Props {
 }
 
 export default function MonthCalendar({ images }: Props) {
+  const { t, tn, locale, lang } = useLang();
   // Filled on the client so "today" is the visitor's real date, not the build date.
   const [today, setToday] = useState<Date | null>(null);
   const [view, setView] = useState<{ y: number; m: number } | null>(null);
@@ -34,6 +34,11 @@ export default function MonthCalendar({ images }: Props) {
   const daysInMonth = new Date(y, m + 1, 0).getDate();
   const cells: (number | null)[] = [...Array(first).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
 
+  // Month / weekday names in the chosen language (1 Jan 2023 was a Sunday).
+  const monthYear = new Date(y, m, 1).toLocaleDateString(locale, { month: "long", year: "numeric" });
+  const dayNames = Array.from({ length: 7 }, (_, i) => new Date(2023, 0, 1 + i).toLocaleDateString(locale, { weekday: "short" }));
+  const festName = (f: Festival) => tn(f.name, f.name.replace(/\s*\(.*\)/, ""));
+
   const isToday = (d: number) => d === today.getDate() && m === today.getMonth() && y === today.getFullYear();
   const move = (delta: number) => {
     const d = new Date(y, m + delta, 1);
@@ -47,21 +52,31 @@ export default function MonthCalendar({ images }: Props) {
 
   const loc = siteConfig.timingsLocation;
   const selDate = new Date(y, m, selected);
-  const t = getDayTimings(selDate, loc.lat, loc.lng);
+  const tm = getDayTimings(selDate, loc.lat, loc.lng);
   const selFest = festivalOn(selected);
 
   return (
     <div className="cal-wrap">
+      <div className="thought">
+        <span className="thought-om" aria-hidden="true">ॐ</span>
+        <div>
+          <span className="thought-label">
+            {t("thoughtTitle")} · {selDate.toLocaleDateString(locale, { day: "numeric", month: "long" })}
+          </span>
+          <p className="thought-text">“{thoughtForDate(selDate)[lang]}”</p>
+        </div>
+      </div>
+
       <div className="cal-main">
         <div className="cal-box">
           <div className="cal-head">
             <button className="cal-arrow" onClick={() => move(-1)} aria-label="Previous month">‹</button>
-            <strong className="cal-title">{MONTHS[m]} {y}</strong>
+            <strong className="cal-title">{monthYear}</strong>
             <button className="cal-arrow" onClick={() => move(1)} aria-label="Next month">›</button>
           </div>
 
           <div className="cal-grid">
-            {DAYS.map((d) => <div key={d} className="cal-day-name">{d}</div>)}
+            {dayNames.map((d) => <div key={d} className="cal-day-name">{d}</div>)}
             {cells.map((d, i) => {
               if (d === null) return <div key={`e${i}`} />;
               const fest = festivalOn(d);
@@ -71,10 +86,15 @@ export default function MonthCalendar({ images }: Props) {
                   type="button"
                   onClick={() => setSelected(d)}
                   className={`cal-cell ${fest ? "fest" : ""} ${isToday(d) ? "today" : ""} ${d === selected ? "selected" : ""}`}
-                  aria-label={`${d} ${MONTHS[m]}${fest ? `, ${fest.name}` : ""}`}
+                  aria-label={`${d}${fest ? `, ${festName(fest)}` : ""}`}
                 >
                   <span className="cal-num">{d}</span>
-                  {fest && <span className="cal-fest-name">{fest.name.replace(/\s*\(.*\)/, "")}</span>}
+                  {fest && (
+                    <span className="cal-fest">
+                      <LocalImage src={fest.image} alt={festName(fest)} className="cal-fest-img" />
+                      <span className="cal-fest-name">{festName(fest)}</span>
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -83,28 +103,28 @@ export default function MonthCalendar({ images }: Props) {
 
         <aside className="day-panel">
           <div className="day-panel-head">
-            <strong>{selDate.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</strong>
-            <span>{selDate.toLocaleDateString("en-IN", { weekday: "long" })}{selFest ? ` · ${selFest.name}` : ""}</span>
+            <strong>{selDate.toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" })}</strong>
+            <span>{selDate.toLocaleDateString(locale, { weekday: "long" })}{selFest ? ` · ${festName(selFest)}` : ""}</span>
           </div>
           <ul className="day-times">
-            <li><span>Sunrise</span><b>{t.sunrise}</b></li>
-            <li><span>Sunset</span><b>{t.sunset}</b></li>
-            <li className="good"><span>Good Time</span><b>{t.abhijit ? `${t.abhijit.start} – ${t.abhijit.end}` : "Not on Wednesday"}</b></li>
-            <li className="bad"><span>Rahu Kalam</span><b>{t.rahu.start} – {t.rahu.end}</b></li>
-            <li className="bad"><span>Yamagandam</span><b>{t.yamagandam.start} – {t.yamagandam.end}</b></li>
-            <li className="bad"><span>Kuligai</span><b>{t.kuligai.start} – {t.kuligai.end}</b></li>
+            <li><span>{t("sunrise")}</span><b>{tm.sunrise}</b></li>
+            <li><span>{t("sunset")}</span><b>{tm.sunset}</b></li>
+            <li className="good"><span>{t("goodTime")}</span><b>{tm.abhijit ? `${tm.abhijit.start} – ${tm.abhijit.end}` : t("notWed")}</b></li>
+            <li className="bad"><span>{t("rahu")}</span><b>{tm.rahu.start} – {tm.rahu.end}</b></li>
+            <li className="bad"><span>{t("yama")}</span><b>{tm.yamagandam.start} – {tm.yamagandam.end}</b></li>
+            <li className="bad"><span>{t("kuligai")}</span><b>{tm.kuligai.start} – {tm.kuligai.end}</b></li>
           </ul>
-          <p className="day-note">For exact muhurtham, please consult us.</p>
+          <p className="day-note">{t("consult")}</p>
         </aside>
       </div>
 
       <div className="fest-section">
-        <h3>Festivals in {MONTHS[m]} {y}</h3>
+        <h3>{t("festivalsIn", { month: monthYear })}</h3>
         {monthFestivals.length === 0 ? (
           <p className="muted">
             {FESTIVAL_YEARS.includes(y)
-              ? "No major festivals listed this month."
-              : `Festival dates are listed for ${FESTIVAL_YEARS[0]}–${FESTIVAL_YEARS[FESTIVAL_YEARS.length - 1]}. Contact us for ${y} dates.`}
+              ? t("noFest")
+              : t("festRange", { from: FESTIVAL_YEARS[0], to: FESTIVAL_YEARS[FESTIVAL_YEARS.length - 1], year: y })}
           </p>
         ) : (
           <div className="fest-list">
@@ -112,12 +132,10 @@ export default function MonthCalendar({ images }: Props) {
               const date = new Date(f.date + "T00:00:00");
               return (
                 <button key={f.date + f.name} type="button" className="fest-card" onClick={() => setSelected(date.getDate())}>
-                  <LocalImage src={f.image} alt={f.name} className="fest-img" />
+                  <LocalImage src={f.image} alt={festName(f)} className="fest-img" />
                   <span className="fest-text">
-                  <span className="fest-date">
-                    {date.toLocaleDateString("en-IN", { weekday: "long" })} {date.getDate()} {MONTHS[date.getMonth()].slice(0, 3)}
-                  </span>
-                  <strong>{f.name.replace(/\s*\(.*\)/, "")}</strong>
+                    <span className="fest-date">{date.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "short" })}</span>
+                    <strong>{festName(f)}</strong>
                   </span>
                 </button>
               );
@@ -128,7 +146,7 @@ export default function MonthCalendar({ images }: Props) {
 
       {image && (
         <a href={image} target="_blank" rel="noreferrer" className="cal-image-link">
-          View {MONTHS[m]} {y} panchangam image
+          {monthYear} — panchangam
         </a>
       )}
     </div>

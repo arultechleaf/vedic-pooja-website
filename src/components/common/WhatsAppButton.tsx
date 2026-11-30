@@ -1,14 +1,15 @@
 import { whatsappLink } from "@/utils/whatsapp";
+import { T } from "@/i18n/LanguageProvider";
 
 interface Props {
   message?: string;
-  label?: string;
+  label?: React.ReactNode;
   floating?: boolean;
 }
 
 export default function WhatsAppButton({
   message = "Namaste 🙏 I would like to know more about your pooja services.",
-  label = "Chat on WhatsApp",
+  label,
   floating = false,
 }: Props) {
   return (
@@ -17,9 +18,9 @@ export default function WhatsAppButton({
       target="_blank"
       rel="noopener noreferrer"
       className={floating ? "wa-float" : "btn btn-whatsapp"}
-      aria-label={label}
+      aria-label="WhatsApp"
     >
-      {floating ? "💬" : `💬 ${label}`}
+      {floating ? "💬" : <>💬 {label ?? <T k="chatWhatsApp" />}</>}
     </a>
   );
 }

@@ -5,6 +5,7 @@ import Testimonials from "@/components/home/Testimonials";
 import WhatsAppButton from "@/components/common/WhatsAppButton";
 import EmailButton from "@/components/common/EmailButton";
 import WebsiteQR from "@/components/common/WebsiteQR";
+import { T } from "@/i18n/LanguageProvider";
 
 export default function HomePage() {
   return (
@@ -15,8 +16,8 @@ export default function HomePage() {
       <Testimonials />
       <section className="section cta">
         <div className="container center">
-          <h2>Planning an auspicious occasion?</h2>
-          <p>Share your date and we will suggest the right muhurtham and ritual.</p>
+          <h2><T k="ctaTitle" /></h2>
+          <p><T k="ctaSub" /></p>
           <div className="btn-row center-row">
             <WhatsAppButton />
             <EmailButton />
