@@ -2,7 +2,7 @@
 export const siteConfig = {
   name: "Sri Vedic Pooja Services",
   // Your live website address (used for the QR code). Leave "" to use the current browser address.
-  siteUrl: "",
+  siteUrl: "https://vedic-pooja-website.vercel.app",
   tagline: "Authentic Vedic rituals performed with devotion",
   description:
     "Traditional Vedic poojas, homams and samskaras performed by an experienced priest at your home or venue.",
